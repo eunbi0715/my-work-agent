@@ -351,9 +351,226 @@
             <a href="#products" class="btn btn--primary">제품 보기</a>
           </div>
         </div>
+        <!-- ===============================================================
+     첫 화면 그래픽 (애니메이션)
+     · 센서 4개 → 게이트웨이 → 클라우드로 파란 데이터 점이 이동
+     · 점이 도착하면 센서 값이 조금씩 바뀌고, 카드 테두리 · 게이트웨이 · 클라우드가 반짝임
+     · 화면 밖에 있거나 다른 탭을 보고 있으면 멈춤(배터리 절약)
+     · 기기에서 "동작 줄이기"를 켠 사용자에게는 움직이지 않는 그림으로 보임
+     · 그림만 쓰고 싶으면 이 블록을 아래 한 줄로 바꾸면 됩니다:
+       <div class="hero__art"><img src="img/graphics/hero-network.svg" alt="연결 구성도" width="640" height="440"></div>
+     =============================================================== -->
         <div class="hero__art">
-          <img src="img/graphics/hero-network.svg" alt="센서 4종이 게이트웨이를 거쳐 클라우드로 연결되는 구성도" width="640" height="440">
+          <svg id="agHero" class="ag-hero" viewBox="0 0 640 440" role="img" aria-label="센서 4종이 게이트웨이를 거쳐 클라우드로 데이터를 보내는 구성도">
+            <defs>
+              <pattern id="agDots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#DDE0E5"/></pattern>
+              <filter id="agShadow" x="-20%" y="-30%" width="140%" height="170%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.08"/></filter>
+            </defs>
+            <rect width="640" height="440" fill="url(#agDots)"/>
+
+            <!-- LIVE 표시 -->
+            <g transform="translate(24 22)">
+              <rect width="78" height="26" rx="13" fill="#fff" stroke="#DDE0E5"/>
+              <circle class="ag-live-dot" cx="16" cy="13" r="4" fill="#1F5EFF"/>
+              <text x="28" y="17.5" font-size="11" font-weight="800" fill="#1A1B1E" letter-spacing="1.5">LIVE</text>
+            </g>
+
+            <!-- 연결선 (점선이 흐르는 애니메이션) : id 는 데이터 점이 따라갈 길 -->
+            <g class="ag-flow" fill="none" stroke="#C4C8CF" stroke-width="2" stroke-dasharray="4 6">
+              <path id="agPathTemp" d="M178 150 C 250 150, 250 230, 286 236"/>
+              <path id="agPathHum"  d="M178 330 C 250 330, 250 260, 286 256"/>
+              <path id="agPathCo2"  d="M462 150 C 390 150, 390 230, 354 236"/>
+              <path id="agPathLeak" d="M462 330 C 390 330, 390 260, 354 256"/>
+            </g>
+            <path id="agPathUp" class="ag-flow ag-flow--up" d="M320 196 V 92" fill="none" stroke="#1F5EFF" stroke-width="2.5" stroke-dasharray="4 6"/>
+
+            <!-- 클라우드 -->
+            <g transform="translate(270 34)" filter="url(#agShadow)">
+              <rect id="agCloud" class="ag-cloud" width="100" height="56" rx="28" fill="#0B0B0C"/>
+              <g transform="translate(16 16)" fill="none" stroke="#fff" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7 9.5a4.5 4.5 0 0 0 0 9Z"/></g>
+              <text x="46" y="34" font-size="13" font-weight="800" fill="#fff" letter-spacing="1">CLOUD</text>
+            </g>
+
+            <!-- 게이트웨이 (퍼지는 원 + 본체) -->
+            <circle class="ag-ring" cx="320" cy="246" r="40" fill="none" stroke="#1F5EFF" stroke-width="2"/>
+            <circle class="ag-ring ag-ring--2" cx="320" cy="246" r="40" fill="none" stroke="#1F5EFF" stroke-width="2"/>
+            <g id="agGateway" class="ag-gateway">
+              <g filter="url(#agShadow)"><rect x="266" y="196" width="108" height="100" rx="22" fill="#0B0B0C"/></g>
+              <path d="M296 270 V244 A24 24 0 0 1 344 244 V270" fill="none" stroke="#fff" stroke-width="8"/>
+              <circle id="agLed" cx="320" cy="256" r="6" fill="#1F5EFF"/>
+            </g>
+            <text x="320" y="320" text-anchor="middle" font-size="12" font-weight="800" fill="#1A1B1E" letter-spacing="2">GATEWAY</text>
+
+            <!-- 센서 카드 4개 : data-sensor 이름과 아래 자바스크립트 SENSORS 의 key 가 같아야 합니다 -->
+            <g class="ag-node" data-sensor="temp" transform="translate(30 118)" filter="url(#agShadow)">
+              <rect class="ag-card" width="148" height="64" rx="16" fill="#fff" stroke="#DDE0E5"/>
+              <rect x="12" y="14" width="36" height="36" rx="10" fill="#EEF0F2"/>
+              <g transform="translate(18 20)" fill="none" stroke="#1A1B1E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.5V5a2 2 0 0 0-4 0v9.5a4 4 0 1 0 4 0Z"/><path d="M12 11v6"/></g>
+              <text class="ag-val" x="60" y="30" font-size="18" font-weight="800" fill="#0B0B0C">23.4°C</text>
+              <text x="60" y="48" font-size="10" font-weight="700" fill="#868C96" letter-spacing="1">TEMPERATURE</text>
+            </g>
+            <g class="ag-node" data-sensor="hum" transform="translate(30 298)" filter="url(#agShadow)">
+              <rect class="ag-card" width="148" height="64" rx="16" fill="#fff" stroke="#DDE0E5"/>
+              <rect x="12" y="14" width="36" height="36" rx="10" fill="#EEF0F2"/>
+              <g transform="translate(18 20)" fill="none" stroke="#1A1B1E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/></g>
+              <text class="ag-val" x="60" y="30" font-size="18" font-weight="800" fill="#0B0B0C">48%</text>
+              <text x="60" y="48" font-size="10" font-weight="700" fill="#868C96" letter-spacing="1">HUMIDITY</text>
+            </g>
+            <g class="ag-node" data-sensor="co2" transform="translate(462 118)" filter="url(#agShadow)">
+              <rect class="ag-card" width="148" height="64" rx="16" fill="#fff" stroke="#DDE0E5"/>
+              <rect x="12" y="14" width="36" height="36" rx="10" fill="#EEF0F2"/>
+              <g transform="translate(18 20)" fill="none" stroke="#1A1B1E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11a3 3 0 1 0-3-3"/><path d="M3 13h15a3 3 0 1 1-3 3"/><path d="M3 17h6"/></g>
+              <text class="ag-val" x="60" y="30" font-size="18" font-weight="800" fill="#0B0B0C">612</text>
+              <text x="60" y="48" font-size="10" font-weight="700" fill="#868C96" letter-spacing="1">CO₂ PPM</text>
+            </g>
+            <g class="ag-node" data-sensor="leak" transform="translate(462 298)" filter="url(#agShadow)">
+              <rect class="ag-card" width="148" height="64" rx="16" fill="#fff" stroke="#DDE0E5"/>
+              <rect x="12" y="14" width="36" height="36" rx="10" fill="#EEF0F2"/>
+              <g transform="translate(18 20)" fill="none" stroke="#1A1B1E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4s4.5 4.8 4.5 8a4.5 4.5 0 0 1-9 0C7.5 8.8 12 4 12 4Z"/><path d="M4 20h16"/></g>
+              <text class="ag-val" x="60" y="30" font-size="18" font-weight="800" fill="#0B0B0C">정상</text>
+              <text x="60" y="48" font-size="10" font-weight="700" fill="#868C96" letter-spacing="1">WATER LEAK</text>
+            </g>
+
+            <!-- 데이터 점들이 그려지는 곳 (자바스크립트가 채움) -->
+            <g id="agPackets"></g>
+          </svg>
         </div>
+
+        <style>
+          /* ---------- 첫 화면 그래픽 애니메이션 스타일 ---------- */
+          .ag-hero { display: block; width: 100%; height: auto; font-family: var(--font); }
+          /* 점선이 게이트웨이 쪽으로 흐르는 효과 (속도: 1.2s 를 바꾸세요) */
+          .ag-flow { animation: agFlow 1.2s linear infinite; }
+          @keyframes agFlow { to { stroke-dashoffset: -20; } }
+          /* 게이트웨이 주변으로 퍼지는 원 */
+          .ag-ring { transform-box: fill-box; transform-origin: center; opacity: 0; animation: agRing 2.8s ease-out infinite; }
+          .ag-ring--2 { animation-delay: 1.4s; }
+          @keyframes agRing { 0% { transform: scale(.85); opacity: .35; } 100% { transform: scale(1.7); opacity: 0; } }
+          /* LIVE 점 깜빡임 */
+          .ag-live-dot { animation: agBlink 1.6s ease-in-out infinite; }
+          @keyframes agBlink { 50% { opacity: .25; } }
+          /* 데이터가 도착했을 때 반짝임 */
+          .ag-card { transition: stroke .35s, stroke-width .35s; }
+          .ag-node.is-hit .ag-card { stroke: #1F5EFF; stroke-width: 2; }
+          .ag-val { transition: opacity .25s; }
+          .ag-val.is-changing { opacity: .2; }
+          .ag-cloud { transition: fill .3s; }
+          .ag-cloud.is-hit { fill: #1F5EFF; }
+          .ag-gateway { transform-box: fill-box; transform-origin: center; transition: transform .2s; }
+          .ag-gateway.is-hit { transform: scale(1.04); }
+          /* 움직임 줄이기 설정한 사용자: 모두 정지 */
+          @media (prefers-reduced-motion: reduce) {
+            .ag-flow, .ag-ring, .ag-live-dot { animation: none; }
+            .ag-ring { opacity: 0; }
+          }
+        </style>
+
+        <script>
+          /* ---------- 첫 화면 그래픽 애니메이션 동작 ---------- */
+          (function () {
+            const svg = document.getElementById('agHero');
+            if (!svg) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;  // 움직임 줄이기 설정 시 정지
+
+            // ▼ 숫자를 바꿔 움직임을 조절하세요
+            const SPAWN_EVERY = 900;   // 새 데이터 점이 출발하는 간격(ms)
+            const TRAVEL_TIME = 1400;  // 센서 → 게이트웨이 이동 시간(ms)
+            const UPLINK_TIME = 700;   // 게이트웨이 → 클라우드 이동 시간(ms)
+            const BLUE = '#1F5EFF';
+
+            // ▼ 센서별 값이 바뀌는 범위. value: 시작값, step: 한 번에 바뀌는 최대 폭
+            const SENSORS = {
+              temp: { path: 'agPathTemp', value: 23.4, min: 21.5, max: 25.5, step: 0.2, format: (v) => v.toFixed(1) + '°C' },
+              hum:  { path: 'agPathHum',  value: 48,   min: 40,   max: 60,   step: 1.5, format: (v) => Math.round(v) + '%' },
+              co2:  { path: 'agPathCo2',  value: 612,  min: 450,  max: 900,  step: 18,  format: (v) => String(Math.round(v)) },
+              leak: { path: 'agPathLeak', value: 0,    min: 0,    max: 0,    step: 0,   format: () => '정상' }
+            };
+            const keys = Object.keys(SENSORS);
+            const layer = document.getElementById('agPackets');
+            const upPath = document.getElementById('agPathUp');
+            const NS = 'http://www.w3.org/2000/svg';
+            const packets = [];
+            let running = false, onScreen = true, lastSpawn = 0, rafId = 0;
+
+            const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);  // 천천히-빠르게-천천히
+
+            // 잠깐 클래스를 붙였다 떼어 반짝이게
+            function flash(el, ms) {
+              if (!el) return;
+              el.classList.add('is-hit');
+              setTimeout(() => el.classList.remove('is-hit'), ms || 450);
+            }
+
+            // 데이터 점 하나 만들기
+            function launch(pathEl, duration, onArrive) {
+              const dot = document.createElementNS(NS, 'circle');
+              dot.setAttribute('r', '4.5');
+              dot.setAttribute('fill', BLUE);
+              layer.appendChild(dot);
+              packets.push({ dot, pathEl, len: pathEl.getTotalLength(), start: performance.now(), duration, onArrive });
+            }
+
+            // 센서 값 바꾸기 (조금씩 오르내림)
+            function updateSensor(key) {
+              const s = SENSORS[key];
+              const node = svg.querySelector('.ag-node[data-sensor="' + key + '"]');
+              if (!node) return;
+              s.value = Math.min(s.max, Math.max(s.min, s.value + (Math.random() * 2 - 1) * s.step));
+              const text = node.querySelector('.ag-val');
+              text.classList.add('is-changing');
+              setTimeout(() => { text.textContent = s.format(s.value); text.classList.remove('is-changing'); }, 200);
+            }
+
+            // 센서 하나를 골라 데이터 보내기
+            function spawn() {
+              const key = keys[Math.floor(Math.random() * keys.length)];
+              const node = svg.querySelector('.ag-node[data-sensor="' + key + '"]');
+              flash(node, 350);                                     // 출발할 때 카드 반짝
+              launch(document.getElementById(SENSORS[key].path), TRAVEL_TIME, () => {
+                updateSensor(key);                                  // 도착하면 값 갱신
+                flash(document.getElementById('agGateway'), 220);   // 게이트웨이 반짝
+                launch(upPath, UPLINK_TIME, () => flash(document.getElementById('agCloud'), 380));  // 클라우드로 전송
+              });
+            }
+
+            // 매 프레임 점 위치 계산
+            function tick(now) {
+              if (!running) return;
+              if (now - lastSpawn > SPAWN_EVERY) { spawn(); lastSpawn = now; }
+              for (let i = packets.length - 1; i >= 0; i--) {
+                const p = packets[i];
+                const t = Math.min(1, (now - p.start) / p.duration);
+                const pt = p.pathEl.getPointAtLength(p.len * ease(t));
+                p.dot.setAttribute('cx', pt.x);
+                p.dot.setAttribute('cy', pt.y);
+                p.dot.setAttribute('opacity', t < 0.1 ? t * 10 : 1);   // 출발할 때 서서히 나타남
+                if (t >= 1) { p.dot.remove(); packets.splice(i, 1); p.onArrive && p.onArrive(); }
+              }
+              rafId = requestAnimationFrame(tick);
+            }
+
+            // 화면에 보이고, 탭이 열려 있을 때만 움직이기
+            function update() {
+              const shouldRun = onScreen && !document.hidden;
+              if (shouldRun && !running) {
+                running = true;
+                const now = performance.now();
+                packets.forEach((p) => { p.dot.remove(); });       // 멈춰 있던 점은 정리
+                packets.length = 0;
+                lastSpawn = now - SPAWN_EVERY;                      // 바로 하나 출발
+                rafId = requestAnimationFrame(tick);
+              } else if (!shouldRun && running) {
+                running = false;
+                cancelAnimationFrame(rafId);
+              }
+            }
+            if ('IntersectionObserver' in window) {
+              new IntersectionObserver((entries) => { onScreen = entries[0].isIntersecting; update(); }).observe(svg);
+            }
+            document.addEventListener('visibilitychange', update);
+            update();
+          })();
+        </script>
       </div>
     </section>
 
