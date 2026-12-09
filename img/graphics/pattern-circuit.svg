@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160" fill="none" stroke="#DDE0E5" stroke-width="1.5">
+  <!-- 회로 느낌 배경 타일 -->
+  <path d="M0 40h40l20 20h40M100 60V0M100 60l20 20h40M0 120h60l20-20h20M80 160v-40"/>
+  <circle cx="100" cy="60" r="4" fill="#fff"/><circle cx="60" cy="120" r="4" fill="#fff"/><circle cx="40" cy="40" r="3" fill="#DDE0E5"/>
+</svg>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 색은 HTML 에서 color 값으로 바꿉니다 (img 태그로 넣으면 검정으로 보임) -->
+  <path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5Z"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5"/>
+</svg>

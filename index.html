@@ -1,260 +1,958 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AION GATE | 환경 계측 장비</title>
-<script>
-  // 이 두 줄을 내 프로젝트의 URL과 공개 키로 바꾸세요.
-  const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
-  const SUPABASE_KEY = 'YOUR-PUBLISHABLE-KEY';
-</script>
-<style>
-  /* 색상과 여백은 여기에서 수정합니다. */
-  :root { color-scheme: dark; --bg: #0c0d10; --panel: #17191e; --line: #2e323b;
-    --text: #f5f6f8; --muted: #b4bac6; --blue: #3565f5; --radius: 16px; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-    font: 16px/1.55 system-ui, 'Malgun Gothic', sans-serif; word-break: keep-all; }
-  a { color: inherit; }
-  .wrap { width: min(1120px, 100% - 32px); margin: auto; }
-  header { border-bottom: 1px solid var(--line); }
-  nav, .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  nav { min-height: 72px; }
-  nav img { display: block; width: 162px; }
-  .hero { margin: 24px 0 36px; padding: clamp(24px, 5vw, 64px);
-    border: 1px solid var(--line); border-radius: var(--radius);
-    background: linear-gradient(90deg, #0b0c10 34%, #0b0c10b0 65%, #0b0c1020),
-      url('./img/hero.png') center right / cover, #17191e; }
-  h1 { font-size: clamp(30px, 5vw, 54px); line-height: 1.15; margin: 0 0 14px; }
-  h2 { margin: 0 0 14px; }
-  h3, p { margin: 0; }
-  .muted, .hero p, .item p { color: var(--muted); }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
-    gap: 22px; align-items: start; padding-bottom: 48px; }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .item, aside { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
-  .item { overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
-  .details { padding: 16px; display: grid; gap: 10px; }
-  .details .row { flex-wrap: wrap; align-self: end; }
-  .media { aspect-ratio: 16 / 9; width: 100%; display: grid; place-items: center;
-    padding: 12px; text-align: center; background: #252932; }
-  img.media { object-fit: contain; padding: 0; }
-  aside { padding: 18px; }
-  .cart-line { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
-  .quantity { display: flex; align-items: center; gap: 8px; }
-  output { min-width: 25px; text-align: center; }
-  form { display: grid; gap: 10px; margin-top: 18px; }
-  input, button, nav a:last-child { font: inherit; border-radius: 8px; min-height: 44px; }
-  input { width: 100%; padding: 8px 10px; border: 1px solid var(--line);
-    background: var(--bg); color: var(--text); }
-  button, nav a:last-child { padding: 8px 12px; color: var(--text); cursor: pointer;
-    background: #242831; border: 1px solid var(--line); text-decoration: none; }
-  button.primary { background: var(--blue); border-color: transparent; color: white; }
-  button:disabled { opacity: .5; cursor: default; }
-  :focus-visible { outline: 2px solid #86aaff; outline-offset: 3px; }
-  .notice { margin: 12px 0; }
-  .notice:empty { display: none; }
-  .total { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
-  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
-  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- =================================================================
+       ★ 여기 두 줄만 바꾸면 됩니다 ★
+       · SUPABASE_URL : Supabase 프로젝트 주소 (https://xxxx.supabase.co)
+       · SUPABASE_KEY : 공개 키 (Publishable 키 sb_publishable_... 또는 anon 키)
+       ※ 비밀 키(secret / service_role)는 절대 넣지 마세요.
+       ※ 바꾸기 전에는 "미리보기 모드"로 예시 상품이 보이고, 주문은 저장되지 않습니다.
+       ================================================================= -->
+  <script>
+    const SUPABASE_URL = 'https://YOUR-PROJECT-ID.supabase.co';
+    const SUPABASE_KEY = 'YOUR-PUBLISHABLE-OR-ANON-KEY';
+  </script>
+
+  <title>AION GATE · AIoT 환경 게이트웨이 & 온습도 센서</title>
+  <meta name="description" content="AIoT 환경 게이트웨이, 온습도 센서, 공기질 센서를 소개하는 AION GATE 연습용 쇼핑몰입니다.">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <!-- 링크 공유 미리보기(카카오톡·문자 등)
+       og:image 는 전체 주소여야 잘 보입니다. 공개 주소를 받은 뒤
+       예) https://아이디.github.io/저장소이름/img/graphics/og-image.png 로 바꾸세요. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AION GATE · AIoT 환경 게이트웨이 & 센서">
+  <meta property="og:description" content="현장의 환경 데이터를, 하나의 게이트로.">
+  <meta property="og:image" content="img/graphics/og-image.png">
+
+  <!-- 파비콘 · 홈 화면 아이콘 -->
+  <link rel="icon" type="image/svg+xml" href="img/logo/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/logo/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/logo/apple-touch-icon.png">
+
+  <!-- 글꼴: Pretendard (불러오지 못하면 기기 기본 글꼴로 보입니다) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+
+  <!-- Supabase 연결 라이브러리 (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* ===============================================================
+       1. 색 · 글꼴 · 간격 (여기 값만 바꾸면 전체 분위기가 바뀝니다)
+       =============================================================== */
+    :root {
+      --black: #0B0B0C;      /* 메인 검정 (버튼, 제목) */
+      --ink: #1A1B1E;        /* 본문 글자 */
+      --gray-700: #4A4F57;   /* 보조 글자 */
+      --gray-500: #868C96;   /* 흐린 글자 */
+      --gray-300: #C4C8CF;   /* 테두리(진하게) */
+      --gray-200: #DDE0E5;   /* 테두리 */
+      --gray-100: #EEF0F2;   /* 옅은 배경 */
+      --gray-50:  #F7F8F9;   /* 섹션 배경 */
+      --white: #FFFFFF;
+      --blue: #1F5EFF;       /* 포인트 컬러: 꼭 필요한 곳에만 */
+      --blue-soft: #E8EFFF;
+      --danger: #D92D20;     /* 오류 안내 */
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 10px 30px rgba(0, 0, 0, .08);
+      --header-h: 60px;
+      --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+              "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    }
+
+    /* ===============================================================
+       2. 기본 설정
+       =============================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 12px); }
+    body {
+      margin: 0; font-family: var(--font); color: var(--ink); background: var(--white);
+      font-size: 16px; line-height: 1.6; letter-spacing: -0.01em; word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+    body.is-locked { overflow: hidden; }              /* 장바구니 열렸을 때 뒤 화면 스크롤 막기 */
+    img { max-width: 100%; height: auto; display: block; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; }
+    .container { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    [hidden] { display: none !important; }
+
+    /* ===============================================================
+       3. 버튼
+       =============================================================== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 52px; padding: 0 22px; border-radius: 999px; border: 1px solid transparent;
+      font-weight: 700; font-size: 16px; text-decoration: none; transition: background .15s, transform .1s;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn--primary { background: var(--black); color: var(--white); }
+    .btn--primary:hover { background: #26272B; }
+    .btn--primary:disabled { background: var(--gray-300); cursor: not-allowed; }
+    .btn--ghost { background: var(--white); border-color: var(--gray-200); color: var(--ink); }
+    .btn--ghost:hover { background: var(--gray-50); }
+    .btn--block { width: 100%; }
+    .btn--sm { height: 40px; padding: 0 16px; font-size: 14px; }
+
+    /* ===============================================================
+       4. 상단 헤더 (로고 + 장바구니 버튼)
+       =============================================================== */
+    .header {
+      position: sticky; top: 0; z-index: 30; height: var(--header-h);
+      background: rgba(255, 255, 255, .92); backdrop-filter: saturate(180%) blur(12px);
+      -webkit-backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--gray-100);
+    }
+    .header__inner { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .header__logo img { height: 30px; width: auto; }
+    .cart-btn {
+      position: relative; display: inline-flex; align-items: center; gap: 6px;
+      height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--gray-200);
+      background: var(--white); font-size: 14px; font-weight: 700;
+    }
+    .cart-btn svg { width: 20px; height: 20px; }
+    .cart-btn__count {                                  /* 장바구니 개수 배지: 블루 포인트 */
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      background: var(--blue); color: var(--white); font-size: 12px; line-height: 20px; text-align: center;
+    }
+
+    /* 미리보기 모드 안내 띠 (SUPABASE 두 줄을 바꾸기 전에만 보임) */
+    .demo-bar { background: var(--black); color: var(--white); font-size: 13px; text-align: center; padding: 8px 16px; }
+
+    /* ===============================================================
+       5. 첫 화면 (히어로)
+       =============================================================== */
+    .hero { padding: 40px 0 32px; background: var(--white); }
+    .hero__grid { display: grid; gap: 28px; align-items: center; }
+    .hero__eyebrow {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px;
+      font-size: 12px; font-weight: 700; letter-spacing: .12em; color: var(--gray-700);
+    }
+    .hero__eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+    .hero h1 { margin: 0 0 14px; font-size: clamp(30px, 8vw, 48px); line-height: 1.22; letter-spacing: -0.035em; color: var(--black); }
+    .hero h1 em { font-style: normal; color: var(--blue); }
+    .hero p { margin: 0 0 24px; max-width: 30em; color: var(--gray-700); font-size: 16px; }
+    .hero__actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .hero__art {
+      border-radius: 24px; background: var(--gray-50); border: 1px solid var(--gray-100); overflow: hidden;
+    }
+
+    /* 연습용 안내 띠 */
+    .notice { background: var(--gray-50); border-top: 1px solid var(--gray-100); border-bottom: 1px solid var(--gray-100); }
+    .notice p { margin: 0; padding: 12px 0; font-size: 13px; color: var(--gray-700); text-align: center; }
+
+    /* ===============================================================
+       6. 특징 3가지 (아이콘 + 짧은 문구)
+       =============================================================== */
+    .features { padding: 28px 0 8px; }
+    .features__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .feature { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 1px solid var(--gray-100); border-radius: var(--radius); }
+    .feature__icon { flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--gray-50); display: grid; place-items: center; }
+    .feature__icon img { width: 22px; height: 22px; }
+    .feature strong { display: block; font-size: 15px; color: var(--black); }
+    .feature span { font-size: 13px; color: var(--gray-500); }
+
+    /* ===============================================================
+       7. 상품 목록
+       =============================================================== */
+    .products { padding: 36px 0 64px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+    .section-head h2 { margin: 0; font-size: 24px; letter-spacing: -0.03em; color: var(--black); }
+    .section-head small { color: var(--gray-500); font-size: 14px; }
+    .product-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+    .card { display: flex; flex-direction: column; border: 1px solid var(--gray-100); border-radius: var(--radius); overflow: hidden; background: var(--white); }
+    .card__media { aspect-ratio: 4 / 3; background: var(--gray-50); }
+    .card__media img { width: 100%; height: 100%; object-fit: cover; }
+    .card__body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; }
+    .card__name { margin: 0; font-size: 17px; font-weight: 700; color: var(--black); }
+    .card__desc { margin: 0; font-size: 14px; color: var(--gray-700); line-height: 1.55; }
+    .card__foot { margin-top: auto; padding-top: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .card__price { font-size: 19px; font-weight: 800; color: var(--black); letter-spacing: -0.02em; }
+
+    /* 이미지 주소가 비었거나 못 불러올 때: 색 배경 + 상품명 */
+    .fallback {
+      width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 10px; padding: 16px; text-align: center; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3;
+    }
+    .fallback::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+    .fallback--dark  { background: var(--black); color: var(--white); }
+    .fallback--mid   { background: #2A2C31; color: var(--white); }
+    .fallback--light { background: var(--gray-100); color: var(--black); }
+    .fallback--pale  { background: var(--gray-200); color: var(--black); }
+
+    /* 불러오는 중 / 오류 / 비어 있음 */
+    .skeleton { border-radius: var(--radius); background: linear-gradient(90deg, var(--gray-50), var(--gray-100), var(--gray-50)); background-size: 200% 100%; animation: shimmer 1.2s infinite; height: 340px; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+    .state-box { padding: 28px 20px; border: 1px dashed var(--gray-300); border-radius: var(--radius); text-align: center; color: var(--gray-700); }
+    .state-box strong { display: block; color: var(--black); margin-bottom: 6px; }
+    .state-box .btn { margin-top: 14px; }
+
+    /* ===============================================================
+       8. 하단 정보 (푸터)
+       =============================================================== */
+    .footer { background: var(--black); color: #A9AEB6; padding: 36px 0 120px; font-size: 13px; }
+    .footer img { height: 28px; width: auto; margin-bottom: 14px; }
+    .footer p { margin: 4px 0; }
+
+    /* ===============================================================
+       9. 휴대폰 하단 고정 장바구니 바 (담은 상품이 있을 때만)
+       =============================================================== */
+    .cart-bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+      background: rgba(255, 255, 255, .96); border-top: 1px solid var(--gray-100);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    }
+    .cart-bar .btn { width: 100%; justify-content: space-between; padding: 0 22px; }
+    .cart-bar__total { font-weight: 800; }
+
+    /* ===============================================================
+       10. 장바구니 · 주문서 · 완료 (아래에서 올라오는 시트)
+       =============================================================== */
+    .overlay { position: fixed; inset: 0; z-index: 40; background: rgba(11, 11, 12, .45); opacity: 0; transition: opacity .2s; }
+    .overlay.is-open { opacity: 1; }
+    .sheet {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; max-height: 90vh; max-height: 90dvh;
+      display: flex; flex-direction: column; background: var(--white); border-radius: 22px 22px 0 0;
+      transform: translateY(100%); transition: transform .25s ease; box-shadow: var(--shadow);
+    }
+    .sheet.is-open { transform: translateY(0); }
+    .sheet__head { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 12px; border-bottom: 1px solid var(--gray-100); }
+    .sheet__head h2 { margin: 0; font-size: 19px; color: var(--black); }
+    .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--gray-50); display: grid; place-items: center; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .sheet__body { flex: 1; overflow-y: auto; padding: 8px 20px 16px; -webkit-overflow-scrolling: touch; }
+    .sheet__foot { padding: 14px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--gray-100); background: var(--white); }
+
+    /* 장바구니 한 줄 */
+    .line { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--gray-100); }
+    .line:last-child { border-bottom: 0; }
+    .line__thumb { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--gray-50); }
+    .line__thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .line__thumb .fallback { font-size: 9px; gap: 4px; padding: 4px; }
+    .line__thumb .fallback::before { width: 6px; height: 6px; }
+    .line__name { margin: 0 0 2px; font-size: 15px; font-weight: 700; color: var(--black); line-height: 1.35; }
+    .line__price { font-size: 13px; color: var(--gray-500); }
+    .line__side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+    .line__sum { font-weight: 800; color: var(--black); }
+    .stepper { display: inline-flex; align-items: center; border: 1px solid var(--gray-200); border-radius: 999px; height: 34px; }
+    .stepper button { width: 34px; height: 32px; border: 0; background: none; font-size: 18px; line-height: 1; }
+    .stepper button:disabled { color: var(--gray-300); cursor: not-allowed; }
+    .stepper output { min-width: 26px; text-align: center; font-weight: 700; font-size: 14px; }
+    .line__remove { border: 0; background: none; padding: 0; font-size: 13px; color: var(--gray-500); text-decoration: underline; text-underline-offset: 3px; }
+
+    .total-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .total-row span { color: var(--gray-700); }
+    .total-row strong { font-size: 22px; color: var(--black); letter-spacing: -0.02em; }
+    .empty { padding: 48px 0; text-align: center; color: var(--gray-500); }
+    .empty strong { display: block; color: var(--black); font-size: 17px; margin-bottom: 4px; }
+
+    /* 주문서 */
+    .summary { margin: 12px 0 20px; padding: 14px 16px; border-radius: var(--radius-sm); background: var(--gray-50); font-size: 14px; }
+    .summary ul { margin: 0; padding: 0; list-style: none; }
+    .summary li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+    .summary li span:first-child { color: var(--gray-700); }
+    .summary .summary__total { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--gray-200); font-weight: 800; color: var(--black); }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 700; color: var(--black); }
+    .field input {
+      width: 100%; height: 52px; padding: 0 16px; border: 1px solid var(--gray-200); border-radius: 12px;
+      background: var(--white); font-size: 16px; /* 16px 이상이어야 아이폰에서 자동 확대가 안 됩니다 */
+    }
+    .field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+    .field input[aria-invalid="true"] { border-color: var(--danger); }
+    .field__error { margin: 6px 0 0; font-size: 13px; color: var(--danger); }
+    .hint { font-size: 12px; color: var(--gray-500); margin: 0 0 4px; }
+    .form-error { margin: 0 0 12px; padding: 12px 14px; border-radius: 12px; background: #FEF3F2; color: var(--danger); font-size: 14px; }
+
+    /* 완료 화면 */
+    .done { padding: 28px 0 8px; text-align: center; }
+    .done__icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: var(--blue-soft); display: grid; place-items: center; }
+    .done__icon svg { width: 32px; height: 32px; color: var(--blue); }
+    .done h3 { margin: 0 0 6px; font-size: 22px; color: var(--black); }
+    .done p { margin: 0; color: var(--gray-700); font-size: 14px; }
+    .done .summary { text-align: left; }
+    .tag { display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px; background: var(--gray-100); font-size: 12px; color: var(--gray-700); }
+
+    /* 알림 토스트 ("장바구니에 담았어요") */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); z-index: 60;
+      transform: translate(-50%, 20px); opacity: 0; pointer-events: none; transition: .2s;
+      background: var(--black); color: var(--white); padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600;
+      white-space: nowrap; box-shadow: var(--shadow);
+    }
+    .toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+    /* ===============================================================
+       11. 화면이 넓을 때 (태블릿 · PC)
+       =============================================================== */
+    @media (min-width: 600px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); }
+      .features__list { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 900px) {
+      .hero { padding: 64px 0 48px; }
+      .hero__grid { grid-template-columns: 1fr 1.05fr; gap: 48px; }
+      .product-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+      /* 넓은 화면에서는 시트를 오른쪽 패널로 */
+      .sheet { left: auto; top: 0; width: 440px; max-height: none; border-radius: 0; transform: translateX(100%); }
+      .sheet.is-open { transform: translateX(0); }
+      .cart-bar { display: none; }
+      .footer { padding-bottom: 48px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
 </head>
 <body>
-<header>
-  <nav class="wrap" aria-label="주 메뉴">
-    <a href="./" aria-label="AION GATE 홈"><img src="./img/logo.svg" alt="AION GATE"></a>
-    <a href="#basket">장바구니 <span id="count">0</span></a>
-  </nav>
-</header>
-<main class="wrap">
-  <section class="hero">
-    <h1>환경을 연결하는<br>게이트웨이와 센서</h1>
-    <p>현장에 맞는 환경 게이트웨이와 온습도 장비를 찾아보세요.</p>
-  </section>
-  <div class="layout">
-    <section aria-labelledby="products-title">
-      <h2 id="products-title">상품 목록</h2>
-      <p id="catalog-status" class="notice" role="status"></p>
-      <div id="products" class="grid"></div>
-    </section>
-    <aside id="basket" aria-labelledby="basket-title">
-      <h2 id="basket-title">장바구니</h2>
-      <div id="cart"></div>
-      <p class="row total"><span>상품 합계</span><strong id="total">0원</strong></p>
-      <form id="order">
-        <h3>주문서</h3>
-        <p class="muted">연습용 주문입니다. 테스트용 이름과 연락처를 입력해 주세요.</p>
-        <label>이름 <input name="customer" required maxlength="60"></label>
-        <label>연락처 <input name="phone" type="tel" required maxlength="30" placeholder="010-0000-0000"></label>
-        <button class="primary" id="submit" disabled>주문 접수하기</button>
-      </form>
-      <p id="order-status" class="notice" role="status"></p>
-    </aside>
+
+  <!-- ===============================================================
+       미리보기 모드 안내 (SUPABASE 두 줄을 바꾸면 자동으로 사라짐)
+       =============================================================== -->
+  <div class="demo-bar" id="demoBar" hidden>
+    미리보기 모드 · Supabase 연결 전이라 예시 상품이 보이고, 주문은 저장되지 않습니다.
   </div>
-</main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>
-  const $ = id => document.getElementById(id);
-  const won = value => value.toLocaleString('ko-KR') + '원';
-  const storageKey = 'aion-gate-cart-v1';
-  const products = new Map();
-  let cart = new Map();
-  let client;
-  let sending = false;
 
-  // 장바구니에는 상품 ID와 수량만 보관합니다.
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    cart = new Map(saved.filter(([id, qty]) =>
-      typeof id === 'string' && Number.isInteger(qty) && qty >= 1 && qty <= 99));
-  } catch {
-    cart = new Map();
+  <!-- ===============================================================
+       상단 헤더
+       =============================================================== -->
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#top" class="header__logo" aria-label="AION GATE 처음으로">
+        <img src="img/logo/aion-gate-logo.svg" alt="AION GATE" width="214" height="56">
+      </a>
+      <button type="button" class="cart-btn" id="openCartBtn" aria-label="장바구니 열기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 4h2.2l2.2 11h10.4l2-8H6.3"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>
+        </svg>
+        장바구니
+        <span class="cart-btn__count" id="cartCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===============================================================
+         첫 화면 (히어로) — 문구는 여기서 바로 수정하세요
+         =============================================================== -->
+    <section class="hero">
+      <div class="container hero__grid">
+        <div>
+          <p class="hero__eyebrow">AIoT ENVIRONMENT DEVICES</p>
+          <h1>현장의 환경 데이터를,<br>하나의 <em>게이트</em>로.</h1>
+          <p>온도 · 습도 · 공기질 · 누수 센서를 게이트웨이 하나로 묶어 사무실과 창고, 서버실의 환경을 한눈에 관리하세요.</p>
+          <div class="hero__actions">
+            <a href="#products" class="btn btn--primary">제품 보기</a>
+          </div>
+        </div>
+        <div class="hero__art">
+          <img src="img/graphics/hero-network.svg" alt="센서 4종이 게이트웨이를 거쳐 클라우드로 연결되는 구성도" width="640" height="440">
+        </div>
+      </div>
+    </section>
+
+    <!-- 연습용 안내 -->
+    <div class="notice">
+      <div class="container"><p>연습용 쇼핑몰입니다 · 실제 결제와 배송은 이루어지지 않습니다</p></div>
+    </div>
+
+    <!-- ===============================================================
+         특징 3가지 — 아이콘은 img/icons 폴더에서 골라 바꿀 수 있어요
+         =============================================================== -->
+    <section class="features">
+      <div class="container">
+        <ul class="features__list">
+          <li class="feature">
+            <span class="feature__icon"><img src="img/icons/icon-wireless.svg" alt=""></span>
+            <div><strong>무선 연결</strong><span>LoRa · BLE · Zigbee 센서 지원</span></div>
+          </li>
+          <li class="feature">
+            <span class="feature__icon"><img src="img/icons/icon-cloud.svg" alt=""></span>
+            <div><strong>클라우드 전송</strong><span>LAN · LTE로 데이터 자동 업로드</span></div>
+          </li>
+          <li class="feature">
+            <span class="feature__icon"><img src="img/icons/icon-support.svg" alt=""></span>
+            <div><strong>설치 상담</strong><span>현장에 맞는 구성을 함께 정해요</span></div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         상품 목록 — 카드 내용은 Supabase 의 products 표에서 불러옵니다
+         =============================================================== -->
+    <section class="products" id="products">
+      <div class="container">
+        <div class="section-head">
+          <h2>제품</h2>
+          <small id="productCount"></small>
+        </div>
+        <div class="product-grid" id="productGrid" aria-live="polite">
+          <!-- 불러오는 동안 보이는 회색 상자 -->
+          <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===============================================================
+       하단 정보
+       =============================================================== -->
+  <footer class="footer">
+    <div class="container">
+      <img src="img/logo/aion-gate-logo-white.svg" alt="AION GATE" width="214" height="56">
+      <p>AIoT 환경 게이트웨이 · 온습도 센서 전문 (연습용 쇼핑몰)</p>
+      <p>실제 결제 · 배송 · 사업자 정보가 없는 학습용 페이지입니다.</p>
+      <p>© AION GATE</p>
+    </div>
+  </footer>
+
+  <!-- 휴대폰 하단 고정 장바구니 바 -->
+  <div class="cart-bar" id="cartBar" hidden>
+    <button type="button" class="btn btn--primary" id="cartBarBtn">
+      <span>장바구니 보기 · <span id="cartBarCount">0</span>개</span>
+      <span class="cart-bar__total" id="cartBarTotal">0원</span>
+    </button>
+  </div>
+
+  <!-- ===============================================================
+       장바구니 · 주문서 · 완료 시트 (3개 화면을 번갈아 보여줌)
+       =============================================================== -->
+  <div class="overlay" id="overlay" hidden></div>
+  <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+    <div class="sheet__head">
+      <button type="button" class="icon-btn" id="backBtn" aria-label="장바구니로 돌아가기" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <h2 id="sheetTitle">장바구니</h2>
+      <button type="button" class="icon-btn" id="closeBtn" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <!-- (1) 장바구니 화면 -->
+    <div class="sheet__body" id="viewCart"><div id="cartLines"></div></div>
+    <div class="sheet__foot" id="footCart">
+      <div class="total-row"><span>합계</span><strong id="cartTotal">0원</strong></div>
+      <button type="button" class="btn btn--primary btn--block" id="toCheckoutBtn">주문서 작성</button>
+    </div>
+
+    <!-- (2) 주문서 화면 -->
+    <form id="orderForm" novalidate hidden style="display:contents">
+      <div class="sheet__body">
+        <div class="summary" id="checkoutSummary"></div>
+        <div class="field">
+          <label for="customerName">주문자 이름</label>
+          <input id="customerName" name="customerName" type="text" autocomplete="name" maxlength="30" placeholder="예) 홍길동" required>
+          <p class="field__error" id="nameError" hidden></p>
+        </div>
+        <div class="field">
+          <label for="customerPhone">연락처</label>
+          <input id="customerPhone" name="customerPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="예) 010-1234-5678" required>
+          <p class="field__error" id="phoneError" hidden></p>
+        </div>
+        <p class="hint">연습용 페이지입니다. 실제 개인정보 대신 테스트용 이름 · 번호를 넣어 주세요.</p>
+        <p class="hint">실제 결제는 진행되지 않으며, 주문 내용만 저장됩니다.</p>
+      </div>
+      <div class="sheet__foot">
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <div class="total-row"><span>결제 예정 금액</span><strong id="checkoutTotal">0원</strong></div>
+        <button type="submit" class="btn btn--primary btn--block" id="submitBtn">주문하기</button>
+      </div>
+    </form>
+
+    <!-- (3) 주문 완료 화면 -->
+    <div class="sheet__body" id="viewDone" hidden>
+      <div class="done">
+        <div class="done__icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h3>주문이 접수되었어요</h3>
+        <p id="doneMessage"></p>
+        <span class="tag" id="doneTag" hidden>미리보기 모드 · 저장되지 않음</span>
+      </div>
+      <div class="summary" id="doneSummary"></div>
+    </div>
+    <div class="sheet__foot" id="footDone" hidden>
+      <button type="button" class="btn btn--primary btn--block" id="continueBtn">쇼핑 계속하기</button>
+    </div>
+  </section>
+
+  <!-- 알림 토스트 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  /* =================================================================
+     A. 기본값
+     ================================================================= */
+  const CART_KEY = 'aiongate_cart_v1';   // 브라우저에 장바구니를 저장하는 이름
+  const MAX_QTY = 99;                      // 한 상품 최대 수량
+
+  // 키 두 줄을 아직 바꾸지 않았으면 "미리보기 모드"
+  const IS_DEMO = SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_KEY.includes('YOUR-');
+
+  // 미리보기 모드에서만 쓰는 예시 상품 (schema.sql 의 예시와 같음)
+  const DEMO_PRODUCTS = [
+    { id: 1, name: '환경 게이트웨이 GW-100', price: 189000, description: 'LoRa·BLE·Zigbee 센서 데이터를 모아 유선 LAN으로 전송하는 실내용 게이트웨이. 센서 최대 100대 연결.', image_url: 'img/products/gw-100.svg' },
+    { id: 2, name: 'LTE 게이트웨이 GW-200', price: 289000, description: '유선 인터넷이 없는 창고·현장용. LTE 통신으로 센서 데이터를 바로 클라우드에 올립니다.', image_url: 'img/products/gw-200-lte.svg' },
+    { id: 3, name: '무선 온습도 센서 TH-10', price: 39000, description: '손바닥보다 작은 무선 온습도 센서. 온도 ±0.3℃, 습도 ±3%RH. 배터리로 최대 2년 사용.', image_url: 'img/products/th-10.svg' },
+    { id: 4, name: '디스플레이 온습도 센서 TH-20', price: 59000, description: '전자잉크 화면으로 현재 온도·습도를 바로 확인. 사무실·회의실·서버실 벽면 부착형.', image_url: 'img/products/th-20-display.svg' },
+    { id: 5, name: '공기질 센서 AQ-30', price: 129000, description: 'CO₂·온도·습도를 함께 측정하는 실내 공기질 센서. 환기 시점 알림에 활용합니다.', image_url: null },
+    { id: 6, name: '누수 감지 센서 WL-5', price: 29000, description: '바닥에 두면 물이 닿는 즉시 게이트웨이로 알림을 보내는 누수 감지 센서.', image_url: null }
+  ];
+
+  /* =================================================================
+     B. 안전 점검: 비밀 키를 넣었으면 연결하지 않음
+     ================================================================= */
+  function isSecretKey(key) {
+    if (key.startsWith('sb_secret_')) return true;           // 새 방식 비밀 키
+    try {                                                     // 예전 방식(JWT) 키의 역할 확인
+      const payload = JSON.parse(atob(key.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+      return payload.role === 'service_role';
+    } catch (e) { return false; }
   }
 
-  function saveCart() {
-    try { localStorage.setItem(storageKey, JSON.stringify([...cart])); }
-    catch { /* 브라우저가 저장을 막으면 현재 탭에서만 유지합니다. */ }
+  let db = null;          // Supabase 연결 객체
+  let setupError = '';    // 연결 전 단계의 문제 안내
+  if (!IS_DEMO) {
+    if (isSecretKey(SUPABASE_KEY)) {
+      setupError = '비밀 키(secret / service_role)가 들어 있어요. 공개 키(Publishable 또는 anon)로 바꿔 주세요.';
+    } else if (!window.supabase) {
+      setupError = 'Supabase 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
+    } else {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        auth: { persistSession: false }   // 로그인 기능은 쓰지 않음
+      });
+    }
   }
 
-  // 외부에서 받은 문구는 텍스트로 넣습니다.
-  function element(tag, content, className) {
+  /* =================================================================
+     C. 작은 도우미 함수
+     ================================================================= */
+  const $ = (id) => document.getElementById(id);
+  const won = (n) => Number(n || 0).toLocaleString('ko-KR') + '원';
+
+  // HTML 요소 만들기 (상품명 등은 textContent 로 넣어 안전하게)
+  function el(tag, className, text) {
     const node = document.createElement(tag);
-    if (content) node.textContent = content;
     if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
     return node;
   }
 
-  function button(label, action, disabled = false, accessibleName = label) {
-    const node = element('button', label);
-    node.type = 'button';
-    node.disabled = disabled;
-    node.setAttribute('aria-label', accessibleName);
-    node.addEventListener('click', action);
-    return node;
+  // 이미지가 없을 때 쓰는 "색 배경 + 상품명" 상자. 상품 번호에 따라 무채색 4가지 중 하나
+  function fallbackBox(name, id) {
+    const tones = ['fallback--dark', 'fallback--light', 'fallback--mid', 'fallback--pale'];
+    return el('div', 'fallback ' + tones[(Number(id) || 0) % tones.length], name);
   }
 
-  function updateCart(id, quantity) {
-    if (sending) return;
-    if (quantity > 0) cart.set(id, Math.min(quantity, 99));
-    else cart.delete(id);
+  // 상품 이미지 (주소가 비었거나 못 불러오면 fallbackBox 로 바꿈)
+  function productMedia(product) {
+    const url = (product.image_url || '').trim();
+    if (!url) return fallbackBox(product.name, product.id);
+    const img = el('img');
+    img.src = url;
+    img.alt = product.name;
+    img.loading = 'lazy';
+    img.onerror = () => img.replaceWith(fallbackBox(product.name, product.id));
+    return img;
+  }
+
+  let toastTimer;
+  function toast(message) {
+    const t = $('toast');
+    t.textContent = message;
+    t.classList.add('is-show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('is-show'), 1600);
+  }
+
+  // Supabase 오류를 이해하기 쉬운 한국어로
+  function friendlyError(err) {
+    const msg = String((err && (err.message || err)) || '');
+    const code = (err && err.code) || '';
+    if (code === '42501' || /row-level security|permission denied/i.test(msg)) return '저장 권한이 없어요. Supabase 에서 schema.sql 을 다시 실행해 주세요.';
+    if (code === 'PGRST205' || code === '42P01' || /does not exist|could not find the table/i.test(msg)) return '표를 찾을 수 없어요. schema.sql 을 실행했는지 확인해 주세요.';
+    if (/api key|jwt|unauthorized|401/i.test(msg)) return '키가 올바르지 않아요. index.html 맨 위 SUPABASE_KEY 를 확인해 주세요.';
+    if (code === '23514' || code === '22P02') return '입력값 형식이 올바르지 않아요. 이름과 연락처를 확인해 주세요.';
+    if (/failed to fetch|network|load failed/i.test(msg)) return '서버에 연결하지 못했어요. 인터넷 연결과 SUPABASE_URL 을 확인해 주세요.';
+    return '잠시 후 다시 시도해 주세요.' + (code ? ' (오류 코드: ' + code + ')' : '');
+  }
+
+  /* =================================================================
+     D. 장바구니 (브라우저에만 저장: localStorage)
+        저장 형식: [{ id, name, price, image_url, qty }, ...]
+     ================================================================= */
+  let products = [];
+  let cart = loadCart();
+
+  function loadCart() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      return Array.isArray(saved) ? saved.filter((i) => i && i.id != null && i.qty > 0) : [];
+    } catch (e) { return []; }
+  }
+  function saveCart() {
+    try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch (e) { /* 저장 불가(사생활 보호 모드 등)면 이번 방문 동안만 유지 */ }
+  }
+  const cartCount = () => cart.reduce((sum, i) => sum + i.qty, 0);
+  const cartTotal = () => cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  function addToCart(product) {
+    const found = cart.find((i) => i.id === product.id);
+    if (found) {
+      if (found.qty >= MAX_QTY) { toast('최대 ' + MAX_QTY + '개까지 담을 수 있어요'); return; }
+      found.qty += 1;
+    } else {
+      cart.push({ id: product.id, name: product.name, price: product.price, image_url: product.image_url, qty: 1 });
+    }
     saveCart();
-    renderCart();
+    updateCartUI();
+    toast('장바구니에 담았어요');
+  }
+  function changeQty(id, diff) {
+    const item = cart.find((i) => i.id === id);
+    if (!item) return;
+    item.qty = Math.min(MAX_QTY, Math.max(1, item.qty + diff));
+    saveCart();
+    updateCartUI();
+  }
+  function removeItem(id) {
+    cart = cart.filter((i) => i.id !== id);
+    saveCart();
+    updateCartUI();
   }
 
-  function renderProducts() {
-    for (const product of products.values()) {
-      const card = element('article', '', 'item');
-      const placeholder = element('div', product.name, 'media');
-      const media = product.image_url?.trim() ? element('img', '', 'media') : placeholder;
-      if (media !== placeholder) {
-        media.addEventListener('error', () => media.replaceWith(placeholder), { once: true });
-        media.src = product.image_url.trim();
-        media.alt = product.name + ' 예시 이미지';
-        media.loading = 'lazy';
+  // 상품 목록을 새로 불러온 뒤: 판매 중지된 상품은 빼고, 이름·가격은 최신값으로 맞춤
+  function syncCartWithProducts() {
+    const map = new Map(products.map((p) => [p.id, p]));
+    const before = cart.length;
+    cart = cart.filter((i) => map.has(i.id)).map((i) => {
+      const p = map.get(i.id);
+      return { ...i, name: p.name, price: p.price, image_url: p.image_url };
+    });
+    if (cart.length !== before) toast('판매가 끝난 상품을 장바구니에서 뺐어요');
+    saveCart();
+  }
+
+  /* =================================================================
+     E. 상품 목록 불러오기 · 그리기
+     ================================================================= */
+  async function loadProducts() {
+    const grid = $('productGrid');
+    if (IS_DEMO) {
+      products = DEMO_PRODUCTS;
+    } else if (setupError) {
+      showProductState('연결 설정을 확인해 주세요', setupError, false);
+      return;
+    } else {
+      // products 표에서 판매 중인 상품만, 정렬 순서대로 조회
+      const { data, error } = await db
+        .from('products')
+        .select('id, name, price, description, image_url, sort_order')
+        .eq('is_active', true)
+        .order('sort_order', { ascending: true })
+        .order('id', { ascending: true });
+      if (error) {
+        console.error(error);
+        showProductState('상품을 불러오지 못했어요', friendlyError(error), true);
+        return;
       }
-      const details = element('div', '', 'details');
-      const actions = element('div', '', 'row');
-      actions.append(element('strong', won(product.price)), button('담기', () => {
-        if (sending) return;
-        const quantity = cart.get(product.id) || 0;
-        if (quantity === 99 || (!quantity && cart.size >= 50)) {
-          $('catalog-status').textContent = '상품은 최대 50종, 각 99개까지 담을 수 있습니다.';
-          return;
-        }
-        updateCart(product.id, quantity + 1);
-        $('catalog-status').textContent = product.name + '을(를) 장바구니에 담았습니다.';
-      }, false, product.name + ' 담기'));
-      details.append(element('h3', product.name), element('p', product.description), actions);
-      card.append(media, details);
-      $('products').append(card);
+      products = data || [];
+      syncCartWithProducts();
     }
+    grid.innerHTML = '';
+    if (!products.length) { showProductState('준비 중인 상품이 없어요', '곧 새로운 제품으로 찾아올게요.', false); return; }
+    $('productCount').textContent = '총 ' + products.length + '개';
+    products.forEach((p) => grid.appendChild(productCard(p)));
+    updateCartUI();
   }
 
-  function renderCart() {
-    let total = 0;
-    let count = 0;
-    $('cart').replaceChildren();
-    for (const [id, quantity] of cart) {
-      const product = products.get(id);
-      if (!product) continue;
-      const line = element('div', '', 'cart-line');
-      const controls = element('div', '', 'quantity');
-      controls.append(
-        button('−', () => updateCart(id, quantity - 1), sending || quantity === 1, product.name + ' 수량 줄이기'),
-        element('output', String(quantity)),
-        button('+', () => updateCart(id, quantity + 1), sending || quantity === 99, product.name + ' 수량 늘리기'),
-        button('삭제', () => updateCart(id, 0), sending, product.name + ' 삭제')
-      );
-      line.append(element('strong', product.name), controls, element('span', won(quantity * product.price)));
-      $('cart').append(line);
-      total += product.price * quantity;
-      count += quantity;
-    }
-    if (!count) $('cart').append(element('p', '담은 상품이 없습니다.', 'muted'));
-    $('total').textContent = won(total);
-    $('count').textContent = count;
-    $('submit').disabled = !count || sending;
-    $('submit').textContent = sending ? '접수 중…' : '주문 접수하기';
-    for (const control of $('products').querySelectorAll('button')) control.disabled = sending;
+  // 상품 카드 한 장
+  function productCard(p) {
+    const card = el('article', 'card');
+    const media = el('div', 'card__media');
+    media.appendChild(productMedia(p));
+
+    const body = el('div', 'card__body');
+    body.appendChild(el('h3', 'card__name', p.name));
+    if (p.description) body.appendChild(el('p', 'card__desc', p.description));
+
+    const foot = el('div', 'card__foot');
+    foot.appendChild(el('span', 'card__price', won(p.price)));
+    const btn = el('button', 'btn btn--primary btn--sm', '담기');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', p.name + ' 장바구니에 담기');
+    btn.addEventListener('click', () => addToCart(p));
+    foot.appendChild(btn);
+
+    body.appendChild(foot);
+    card.append(media, body);
+    return card;
   }
 
-  $('order').addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!client || sending || !$('submit').matches(':enabled')) return;
-    const fields = new FormData(event.currentTarget);
-    const customer = fields.get('customer').trim();
-    const phone = fields.get('phone').trim();
-    const digits = phone.replace(/\D/g, '');
-    if (!customer || !/^[0-9+() -]{7,30}$/.test(phone) || digits.length < 7 || digits.length > 15) {
-      $('order-status').textContent = '이름과 연락처를 확인해 주세요.';
+  // 불러오는 중 오류 · 빈 목록 안내 상자
+  function showProductState(title, message, canRetry) {
+    const grid = $('productGrid');
+    grid.innerHTML = '';
+    const box = el('div', 'state-box');
+    box.style.gridColumn = '1 / -1';
+    box.appendChild(el('strong', '', title));
+    box.appendChild(el('span', '', message));
+    if (canRetry) {
+      const retry = el('button', 'btn btn--ghost btn--sm', '다시 불러오기');
+      retry.type = 'button';
+      retry.addEventListener('click', () => { grid.innerHTML = '<div class="skeleton"></div>'; loadProducts(); });
+      box.appendChild(el('br'));
+      box.appendChild(retry);
+    }
+    grid.appendChild(box);
+  }
+
+  /* =================================================================
+     F. 장바구니 화면 그리기
+     ================================================================= */
+  function updateCartUI() {
+    const count = cartCount();
+    const total = cartTotal();
+
+    // 헤더 배지 · 하단 바
+    $('cartCount').textContent = count;
+    $('cartBarCount').textContent = count;
+    $('cartBarTotal').textContent = won(total);
+    $('cartBar').hidden = count === 0 || sheetOpen;
+
+    // 장바구니 목록
+    const wrap = $('cartLines');
+    wrap.innerHTML = '';
+    if (!cart.length) {
+      const empty = el('div', 'empty');
+      empty.appendChild(el('strong', '', '장바구니가 비어 있어요'));
+      empty.appendChild(el('span', '', '마음에 드는 제품을 담아 보세요.'));
+      wrap.appendChild(empty);
+    }
+    cart.forEach((item) => {
+      const line = el('div', 'line');
+
+      const thumb = el('div', 'line__thumb');
+      thumb.appendChild(productMedia(item));
+
+      const info = el('div');
+      info.appendChild(el('p', 'line__name', item.name));
+      info.appendChild(el('span', 'line__price', won(item.price)));
+
+      const side = el('div', 'line__side');
+      side.appendChild(el('span', 'line__sum', won(item.price * item.qty)));
+
+      // 수량 조절 (- 수량 +)
+      const stepper = el('div', 'stepper');
+      const minus = el('button', '', '−');
+      minus.type = 'button';
+      minus.disabled = item.qty <= 1;
+      minus.setAttribute('aria-label', item.name + ' 수량 빼기');
+      minus.addEventListener('click', () => changeQty(item.id, -1));
+      const qty = el('output', '', String(item.qty));
+      qty.setAttribute('aria-label', '수량');
+      const plus = el('button', '', '+');
+      plus.type = 'button';
+      plus.disabled = item.qty >= MAX_QTY;
+      plus.setAttribute('aria-label', item.name + ' 수량 더하기');
+      plus.addEventListener('click', () => changeQty(item.id, 1));
+      stepper.append(minus, qty, plus);
+      side.appendChild(stepper);
+
+      // 삭제
+      const remove = el('button', 'line__remove', '삭제');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', item.name + ' 삭제');
+      remove.addEventListener('click', () => removeItem(item.id));
+      info.appendChild(el('br'));
+      info.appendChild(remove);
+
+      line.append(thumb, info, side);
+      wrap.appendChild(line);
+    });
+
+    $('cartTotal').textContent = won(total);
+    $('toCheckoutBtn').disabled = cart.length === 0;
+  }
+
+  /* =================================================================
+     G. 시트 열기 · 닫기 · 화면 전환 (cart → checkout → done)
+     ================================================================= */
+  let sheetOpen = false;
+  let lastFocus = null;
+
+  function openSheet(view) {
+    lastFocus = document.activeElement;
+    sheetOpen = true;
+    $('overlay').hidden = false;
+    $('sheet').hidden = false;
+    document.body.classList.add('is-locked');
+    showView(view || 'cart');
+    requestAnimationFrame(() => {               // 다음 프레임에 애니메이션 시작
+      $('overlay').classList.add('is-open');
+      $('sheet').classList.add('is-open');
+      $('closeBtn').focus();
+    });
+    updateCartUI();
+  }
+  function closeSheet() {
+    sheetOpen = false;
+    $('overlay').classList.remove('is-open');
+    $('sheet').classList.remove('is-open');
+    document.body.classList.remove('is-locked');
+    setTimeout(() => { if (!sheetOpen) { $('overlay').hidden = true; $('sheet').hidden = true; } }, 250);
+    updateCartUI();
+    if (lastFocus) lastFocus.focus();
+  }
+
+  function showView(view) {
+    const titles = { cart: '장바구니', checkout: '주문서', done: '주문 완료' };
+    $('sheetTitle').textContent = titles[view];
+    $('viewCart').hidden = view !== 'cart';
+    $('footCart').hidden = view !== 'cart';
+    $('orderForm').hidden = view !== 'checkout';
+    $('viewDone').hidden = view !== 'done';
+    $('footDone').hidden = view !== 'done';
+    $('backBtn').hidden = view !== 'checkout';
+    if (view === 'checkout') renderCheckout();
+  }
+
+  // 주문 요약 상자 (주문서 · 완료 화면 공용)
+  function renderSummary(target, items, total) {
+    target.innerHTML = '';
+    const ul = el('ul');
+    items.forEach((i) => {
+      const li = el('li');
+      li.append(el('span', '', i.name + ' × ' + i.qty), el('span', '', won(i.price * i.qty)));
+      ul.appendChild(li);
+    });
+    const sum = el('li', 'summary__total');
+    sum.append(el('span', '', '합계'), el('span', '', won(total)));
+    ul.appendChild(sum);
+    target.appendChild(ul);
+  }
+
+  function renderCheckout() {
+    renderSummary($('checkoutSummary'), cart, cartTotal());
+    $('checkoutTotal').textContent = won(cartTotal());
+    $('formError').hidden = true;
+  }
+
+  /* =================================================================
+     H. 주문서 입력 확인 · 저장
+     ================================================================= */
+  // 연락처 자동 하이픈: 01012345678 → 010-1234-5678
+  function formatPhone(value) {
+    const d = value.replace(/\D/g, '').slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 8) return d.slice(0, 3) + '-' + d.slice(3);
+    if (d.length <= 10) return d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6);
+    return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  }
+  $('customerPhone').addEventListener('input', (e) => { e.target.value = formatPhone(e.target.value); });
+
+  function setFieldError(input, errorEl, message) {
+    input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    errorEl.textContent = message || '';
+    errorEl.hidden = !message;
+  }
+
+  function validate() {
+    const nameInput = $('customerName');
+    const phoneInput = $('customerPhone');
+    const name = nameInput.value.trim();
+    const digits = phoneInput.value.replace(/\D/g, '');
+    let ok = true;
+
+    if (!name) { setFieldError(nameInput, $('nameError'), '이름을 입력해 주세요.'); ok = false; }
+    else setFieldError(nameInput, $('nameError'), '');
+
+    if (digits.length < 10 || digits.length > 11) { setFieldError(phoneInput, $('phoneError'), '연락처를 정확히 입력해 주세요. 예) 010-1234-5678'); ok = false; }
+    else setFieldError(phoneInput, $('phoneError'), '');
+
+    if (!ok) (name ? phoneInput : nameInput).focus();
+    return ok ? { name, phone: formatPhone(digits) } : null;
+  }
+
+  let submitting = false;
+  $('orderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (submitting || !cart.length) return;
+    const input = validate();
+    if (!input) return;
+
+    // 저장할 주문 내용 만들기
+    const items = cart.map((i) => ({ product_id: i.id, name: i.name, price: i.price, qty: i.qty, subtotal: i.price * i.qty }));
+    const total = cartTotal();
+    const order = { customer_name: input.name, phone: input.phone, items, total_price: total };
+
+    submitting = true;
+    const btn = $('submitBtn');
+    btn.disabled = true;
+    btn.textContent = '주문 저장 중…';
+    $('formError').hidden = true;
+
+    let error = null;
+    if (IS_DEMO) {
+      await new Promise((r) => setTimeout(r, 500));             // 미리보기: 저장하지 않음
+    } else if (setupError) {
+      error = { message: setupError };
+    } else {
+      // ★ insert 만 합니다. 저장한 행을 다시 읽지 않습니다(.select() 붙이지 않기).
+      //   orders 표에는 조회 정책이 없어서, 다시 읽으면 오류가 납니다.
+      ({ error } = await db.from('orders').insert(order));
+    }
+
+    submitting = false;
+    btn.disabled = false;
+    btn.textContent = '주문하기';
+
+    if (error) {
+      console.error(error);
+      $('formError').textContent = setupError || friendlyError(error);
+      $('formError').hidden = false;
       return;
     }
 
-    sending = true;
-    renderCart();
-    $('order-status').textContent = '';
-    try {
-      // 상품명과 가격은 DB에서 계산합니다. 접수 후 행을 조회하지 않습니다.
-      const items = [...cart].map(([product_id, quantity]) => ({ product_id, quantity }));
-      const { error } = await client.from('orders').insert({ customer_name: customer, phone, items });
-      if (error) throw error;
-      cart.clear();
-      saveCart();
-      $('order').reset();
-      $('order-status').textContent = '주문이 접수되었습니다. 이용해 주셔서 감사합니다.';
-    } catch {
-      $('order-status').textContent = '주문 접수를 확인하지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';
-    } finally {
-      sending = false;
-      renderCart();
-    }
+    // 완료 화면: 서버에서 다시 읽지 않고, 방금 보낸 내용으로 보여줌
+    renderSummary($('doneSummary'), items, total);
+    const time = new Date().toLocaleString('ko-KR', { dateStyle: 'medium', timeStyle: 'short' });
+    $('doneMessage').textContent = input.name + '님, ' + time + ' 주문 내용이 저장되었어요. 실제 결제는 진행되지 않습니다.';
+    $('doneTag').hidden = !IS_DEMO;
+
+    cart = [];
+    saveCart();
+    $('orderForm').reset();
+    showView('done');
+    updateCartUI();
   });
 
-  async function start() {
-    renderCart();
-    if (SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_KEY === 'YOUR-PUBLISHABLE-KEY') {
-      $('catalog-status').textContent = '상품을 표시하려면 프로젝트 URL과 공개 키를 설정해 주세요.';
-      return;
-    }
-    $('catalog-status').textContent = '상품을 불러오는 중입니다.';
-    try {
-      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      const { data, error } = await client.from('products').select('id,name,price,description,image_url')
-        .eq('is_active', true).order('id');
-      if (error) throw error;
-      for (const product of data) products.set(product.id, product);
-      for (const id of cart.keys()) if (!products.has(id)) cart.delete(id);
-      saveCart();
-      renderProducts();
-      renderCart();
-      $('catalog-status').textContent = data.length ? '' : '현재 판매 중인 상품이 없습니다.';
-    } catch {
-      $('catalog-status').textContent = '상품을 불러오지 못했습니다. 프로젝트 설정과 연결 상태를 확인해 주세요.';
-    }
-  }
+  /* =================================================================
+     I. 버튼 연결 · 시작
+     ================================================================= */
+  $('openCartBtn').addEventListener('click', () => openSheet('cart'));
+  $('cartBarBtn').addEventListener('click', () => openSheet('cart'));
+  $('closeBtn').addEventListener('click', closeSheet);
+  $('overlay').addEventListener('click', closeSheet);
+  $('backBtn').addEventListener('click', () => showView('cart'));
+  $('toCheckoutBtn').addEventListener('click', () => { showView('checkout'); $('customerName').focus(); });
+  $('continueBtn').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && sheetOpen) closeSheet(); });
 
-  start();
-</script>
+  // 다른 탭에서 장바구니가 바뀌면 이 탭에도 반영
+  window.addEventListener('storage', (e) => { if (e.key === CART_KEY) { cart = loadCart(); updateCartUI(); } });
+
+  $('demoBar').hidden = !IS_DEMO;
+  updateCartUI();
+  loadProducts();
+  </script>
 </body>
 </html>
