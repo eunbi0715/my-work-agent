@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <!-- 예시 상품 일러스트 -->
+  <rect width="640" height="360" fill="#1d222b"/>
+  <ellipse cx="320" cy="294" rx="218" ry="20" fill="#151922"/>
+  <rect x="222" y="72" width="196" height="216" rx="32" fill="#303744" stroke="#636e80" stroke-width="3"/><path d="M274 177h92" stroke="#151922" stroke-width="6" stroke-linecap="round"/><path d="M274 190h92" stroke="#151922" stroke-width="6" stroke-linecap="round"/><path d="M274 203h92" stroke="#151922" stroke-width="6" stroke-linecap="round"/><path d="M274 216h92" stroke="#151922" stroke-width="6" stroke-linecap="round"/><path d="M274 229h92" stroke="#151922" stroke-width="6" stroke-linecap="round"/><circle cx="320" cy="130" r="9" fill="#7ea8ff"/>
+</svg>

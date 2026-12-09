@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AION GATE | 환경 계측 장비</title>
+<script>
+  // 이 두 줄을 내 프로젝트의 URL과 공개 키로 바꾸세요.
+  const SUPABASE_URL = 'https://YOUR-PROJECT.supabase.co';
+  const SUPABASE_KEY = 'YOUR-PUBLISHABLE-KEY';
+</script>
+<style>
+  /* 색상과 여백은 여기에서 수정합니다. */
+  :root { color-scheme: dark; --bg: #0c0d10; --panel: #17191e; --line: #2e323b;
+    --text: #f5f6f8; --muted: #b4bac6; --blue: #3565f5; --radius: 16px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.55 system-ui, 'Malgun Gothic', sans-serif; word-break: keep-all; }
+  a { color: inherit; }
+  .wrap { width: min(1120px, 100% - 32px); margin: auto; }
+  header { border-bottom: 1px solid var(--line); }
+  nav, .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  nav { min-height: 72px; }
+  nav img { display: block; width: 162px; }
+  .hero { margin: 24px 0 36px; padding: clamp(24px, 5vw, 64px);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: linear-gradient(90deg, #0b0c10 34%, #0b0c10b0 65%, #0b0c1020),
+      url('./img/hero.png') center right / cover, #17191e; }
+  h1 { font-size: clamp(30px, 5vw, 54px); line-height: 1.15; margin: 0 0 14px; }
+  h2 { margin: 0 0 14px; }
+  h3, p { margin: 0; }
+  .muted, .hero p, .item p { color: var(--muted); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 320px);
+    gap: 22px; align-items: start; padding-bottom: 48px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .item, aside { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .item { overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+  .details { padding: 16px; display: grid; gap: 10px; }
+  .details .row { flex-wrap: wrap; align-self: end; }
+  .media { aspect-ratio: 16 / 9; width: 100%; display: grid; place-items: center;
+    padding: 12px; text-align: center; background: #252932; }
+  img.media { object-fit: contain; padding: 0; }
+  aside { padding: 18px; }
+  .cart-line { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .quantity { display: flex; align-items: center; gap: 8px; }
+  output { min-width: 25px; text-align: center; }
+  form { display: grid; gap: 10px; margin-top: 18px; }
+  input, button, nav a:last-child { font: inherit; border-radius: 8px; min-height: 44px; }
+  input { width: 100%; padding: 8px 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); }
+  button, nav a:last-child { padding: 8px 12px; color: var(--text); cursor: pointer;
+    background: #242831; border: 1px solid var(--line); text-decoration: none; }
+  button.primary { background: var(--blue); border-color: transparent; color: white; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid #86aaff; outline-offset: 3px; }
+  .notice { margin: 12px 0; }
+  .notice:empty { display: none; }
+  .total { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 12px; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <nav class="wrap" aria-label="주 메뉴">
+    <a href="./" aria-label="AION GATE 홈"><img src="./img/logo.svg" alt="AION GATE"></a>
+    <a href="#basket">장바구니 <span id="count">0</span></a>
+  </nav>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <h1>환경을 연결하는<br>게이트웨이와 센서</h1>
+    <p>현장에 맞는 환경 게이트웨이와 온습도 장비를 찾아보세요.</p>
+  </section>
+  <div class="layout">
+    <section aria-labelledby="products-title">
+      <h2 id="products-title">상품 목록</h2>
+      <p id="catalog-status" class="notice" role="status"></p>
+      <div id="products" class="grid"></div>
+    </section>
+    <aside id="basket" aria-labelledby="basket-title">
+      <h2 id="basket-title">장바구니</h2>
+      <div id="cart"></div>
+      <p class="row total"><span>상품 합계</span><strong id="total">0원</strong></p>
+      <form id="order">
+        <h3>주문서</h3>
+        <p class="muted">연습용 주문입니다. 테스트용 이름과 연락처를 입력해 주세요.</p>
+        <label>이름 <input name="customer" required maxlength="60"></label>
+        <label>연락처 <input name="phone" type="tel" required maxlength="30" placeholder="010-0000-0000"></label>
+        <button class="primary" id="submit" disabled>주문 접수하기</button>
+      </form>
+      <p id="order-status" class="notice" role="status"></p>
+    </aside>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const won = value => value.toLocaleString('ko-KR') + '원';
+  const storageKey = 'aion-gate-cart-v1';
+  const products = new Map();
+  let cart = new Map();
+  let client;
+  let sending = false;
+
+  // 장바구니에는 상품 ID와 수량만 보관합니다.
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    cart = new Map(saved.filter(([id, qty]) =>
+      typeof id === 'string' && Number.isInteger(qty) && qty >= 1 && qty <= 99));
+  } catch {
+    cart = new Map();
+  }
+
+  function saveCart() {
+    try { localStorage.setItem(storageKey, JSON.stringify([...cart])); }
+    catch { /* 브라우저가 저장을 막으면 현재 탭에서만 유지합니다. */ }
+  }
+
+  // 외부에서 받은 문구는 텍스트로 넣습니다.
+  function element(tag, content, className) {
+    const node = document.createElement(tag);
+    if (content) node.textContent = content;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function button(label, action, disabled = false, accessibleName = label) {
+    const node = element('button', label);
+    node.type = 'button';
+    node.disabled = disabled;
+    node.setAttribute('aria-label', accessibleName);
+    node.addEventListener('click', action);
+    return node;
+  }
+
+  function updateCart(id, quantity) {
+    if (sending) return;
+    if (quantity > 0) cart.set(id, Math.min(quantity, 99));
+    else cart.delete(id);
+    saveCart();
+    renderCart();
+  }
+
+  function renderProducts() {
+    for (const product of products.values()) {
+      const card = element('article', '', 'item');
+      const placeholder = element('div', product.name, 'media');
+      const media = product.image_url?.trim() ? element('img', '', 'media') : placeholder;
+      if (media !== placeholder) {
+        media.addEventListener('error', () => media.replaceWith(placeholder), { once: true });
+        media.src = product.image_url.trim();
+        media.alt = product.name + ' 예시 이미지';
+        media.loading = 'lazy';
+      }
+      const details = element('div', '', 'details');
+      const actions = element('div', '', 'row');
+      actions.append(element('strong', won(product.price)), button('담기', () => {
+        if (sending) return;
+        const quantity = cart.get(product.id) || 0;
+        if (quantity === 99 || (!quantity && cart.size >= 50)) {
+          $('catalog-status').textContent = '상품은 최대 50종, 각 99개까지 담을 수 있습니다.';
+          return;
+        }
+        updateCart(product.id, quantity + 1);
+        $('catalog-status').textContent = product.name + '을(를) 장바구니에 담았습니다.';
+      }, false, product.name + ' 담기'));
+      details.append(element('h3', product.name), element('p', product.description), actions);
+      card.append(media, details);
+      $('products').append(card);
+    }
+  }
+
+  function renderCart() {
+    let total = 0;
+    let count = 0;
+    $('cart').replaceChildren();
+    for (const [id, quantity] of cart) {
+      const product = products.get(id);
+      if (!product) continue;
+      const line = element('div', '', 'cart-line');
+      const controls = element('div', '', 'quantity');
+      controls.append(
+        button('−', () => updateCart(id, quantity - 1), sending || quantity === 1, product.name + ' 수량 줄이기'),
+        element('output', String(quantity)),
+        button('+', () => updateCart(id, quantity + 1), sending || quantity === 99, product.name + ' 수량 늘리기'),
+        button('삭제', () => updateCart(id, 0), sending, product.name + ' 삭제')
+      );
+      line.append(element('strong', product.name), controls, element('span', won(quantity * product.price)));
+      $('cart').append(line);
+      total += product.price * quantity;
+      count += quantity;
+    }
+    if (!count) $('cart').append(element('p', '담은 상품이 없습니다.', 'muted'));
+    $('total').textContent = won(total);
+    $('count').textContent = count;
+    $('submit').disabled = !count || sending;
+    $('submit').textContent = sending ? '접수 중…' : '주문 접수하기';
+    for (const control of $('products').querySelectorAll('button')) control.disabled = sending;
+  }
+
+  $('order').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!client || sending || !$('submit').matches(':enabled')) return;
+    const fields = new FormData(event.currentTarget);
+    const customer = fields.get('customer').trim();
+    const phone = fields.get('phone').trim();
+    const digits = phone.replace(/\D/g, '');
+    if (!customer || !/^[0-9+() -]{7,30}$/.test(phone) || digits.length < 7 || digits.length > 15) {
+      $('order-status').textContent = '이름과 연락처를 확인해 주세요.';
+      return;
+    }
+
+    sending = true;
+    renderCart();
+    $('order-status').textContent = '';
+    try {
+      // 상품명과 가격은 DB에서 계산합니다. 접수 후 행을 조회하지 않습니다.
+      const items = [...cart].map(([product_id, quantity]) => ({ product_id, quantity }));
+      const { error } = await client.from('orders').insert({ customer_name: customer, phone, items });
+      if (error) throw error;
+      cart.clear();
+      saveCart();
+      $('order').reset();
+      $('order-status').textContent = '주문이 접수되었습니다. 이용해 주셔서 감사합니다.';
+    } catch {
+      $('order-status').textContent = '주문 접수를 확인하지 못했습니다. 입력 정보와 연결 상태를 확인해 주세요.';
+    } finally {
+      sending = false;
+      renderCart();
+    }
+  });
+
+  async function start() {
+    renderCart();
+    if (SUPABASE_URL.includes('YOUR-PROJECT') || SUPABASE_KEY === 'YOUR-PUBLISHABLE-KEY') {
+      $('catalog-status').textContent = '상품을 표시하려면 프로젝트 URL과 공개 키를 설정해 주세요.';
+      return;
+    }
+    $('catalog-status').textContent = '상품을 불러오는 중입니다.';
+    try {
+      client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      const { data, error } = await client.from('products').select('id,name,price,description,image_url')
+        .eq('is_active', true).order('id');
+      if (error) throw error;
+      for (const product of data) products.set(product.id, product);
+      for (const id of cart.keys()) if (!products.has(id)) cart.delete(id);
+      saveCart();
+      renderProducts();
+      renderCart();
+      $('catalog-status').textContent = data.length ? '' : '현재 판매 중인 상품이 없습니다.';
+    } catch {
+      $('catalog-status').textContent = '상품을 불러오지 못했습니다. 프로젝트 설정과 연결 상태를 확인해 주세요.';
+    }
+  }
+
+  start();
+</script>
+</body>
+</html>
